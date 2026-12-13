@@ -63,6 +63,7 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import net.eaglercraft.client.modules.combat.PearlCatch;
 import net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
@@ -248,6 +249,8 @@ import org.slf4j.Logger;
 
 public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements WindowEventHandler {
    private static Minecraft instance;
+   /** PearlCatch module instance; its public settings can be edited by the client UI. */
+   public final PearlCatch pearlCatch = new PearlCatch();
    private static final Logger LOGGER = LogUtils.getLogger();
    private static final Executor EAGLER_RESOURCE_RELOAD_EXECUTOR =
       net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()
@@ -1985,6 +1988,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       profiler.pop();
       this.pick(1.0F);
       this.tutorial.onLookAt(this.level, this.hitResult);
+      this.pearlCatch.onTick();
       if (eaglerPerfEnabled) {
          long now = Util.getNanos();
          EaglerClientPerf.clientTickPhase(EaglerClientPerf.TICK_GAME_MODE_PICK, now - eaglerPhaseStarted);
