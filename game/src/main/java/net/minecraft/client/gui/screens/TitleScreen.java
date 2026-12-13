@@ -348,6 +348,7 @@ public class TitleScreen extends Screen {
       }
 
       this.extractPanorama(graphics, a);
+      this.extractMonochromeMotion(graphics);
       super.extractRenderState(graphics, mouseX, mouseY, a);
       this.logoRenderer.extractRenderState(graphics, this.width, this.logoRenderer.keepLogoThroughFade() ? 1.0F : widgetFade);
       if (this.splash != null && !this.minecraft.options.hideSplashTexts().get()) {
@@ -374,6 +375,41 @@ public class TitleScreen extends Screen {
       } else {
          graphics.text(this.font, versionString, 2, this.height - 10, ARGB.white(widgetFade));
       }
+   }
+
+   /**
+    * Adds a lightweight animated monochrome treatment to the title screen.
+    * This is presentation-only: the original menu widgets and their actions stay intact.
+    */
+   private void extractMonochromeMotion(final GuiGraphicsExtractor graphics) {
+      long time = Util.getMillis();
+      int panelLeft = Math.max(8, this.width / 2 - 132);
+      int panelRight = Math.min(this.width - 8, this.width / 2 + 132);
+      int panelTop = Math.max(8, this.height / 4 + 30);
+      int panelBottom = Math.min(this.height - 18, panelTop + 190);
+
+      // Soft dark glass behind the existing menu buttons.
+      graphics.fill(panelLeft, panelTop, panelRight, panelBottom, 0x26000000);
+      graphics.outline(panelLeft, panelTop, panelRight - panelLeft, panelBottom - panelTop, 0x66FFFFFF);
+
+      // A slow moving scanline gives the otherwise static menu a subtle animation.
+      int scanHeight = Math.max(1, panelBottom - panelTop - 2);
+      int scanY = panelTop + 1 + (int)((time / 24L) % scanHeight);
+      graphics.fill(panelLeft + 1, scanY, panelRight - 1, scanY + 1, 0x55FFFFFF);
+
+      // A narrow vertical light sweep moves across the panorama.
+      int sweepX = (int)((time / 32L) % (this.width + 96L)) - 48;
+      graphics.fill(sweepX, 0, sweepX + 1, this.height, 0x18FFFFFF);
+
+      // Small drifting white particles, kept low-contrast so the menu stays readable.
+      for (int i = 0; i < 7; ++i) {
+         int x = Math.floorMod((int)(time / (38L + i * 3L)) + i * 79, Math.max(1, this.width));
+         int y = Math.floorMod((int)(time / (55L + i * 4L)) + i * 47, Math.max(1, this.height));
+         graphics.fill(x, y, x + 2, y + 2, 0x66FFFFFF);
+      }
+
+      graphics.text(this.font, Component.literal("NESYX CLIENT"), 12, 12, 0xFFFFFFFF);
+      graphics.text(this.font, Component.literal("MONOCHROME EDITION"), 12, 23, 0x99FFFFFF);
    }
 
    @Override
